@@ -4,7 +4,7 @@
     exits 1 on any mismatch. A missing results.json (the app did not run or crashed) is a mismatch, never a pass.
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('bug', 'control', 'fix')][string]$Leg,
+    [Parameter(Mandatory)][ValidateSet('bug', 'control', 'workaround')][string]$Leg,
     [Parameter(Mandatory)][string]$Name,
     [Parameter(Mandatory)][string]$ResultsDirectory
 )
@@ -25,15 +25,9 @@ if (-not (Test-Path $resultsPath)) {
     if ($results.leg -ne $Leg) { $failures++; $rows += "| leg | $Leg | $($results.leg) | FAIL |" }
     if ($results.error) { $failures++; $rows += "| app error | none | $($results.error.Split("`n")[0]) | FAIL |" }
     foreach ($check in $expected.PSObject.Properties) {
-        if ($check.Name -eq 'productNameContains') {
-            $ok = ([string]$results.productName).Contains($check.Value)
-            $shown = "ProductName contains '$($check.Value)'"
-            $observed = [string]$results.productName
-        } else {
-            $observed = "$($results.$($check.Name))"
-            $ok = $observed -eq "$($check.Value)"
-            $shown = "$($check.Value)"
-        }
+        $observed = "$($results.$($check.Name))"
+        $ok = $observed -eq "$($check.Value)"
+        $shown = "$($check.Value)"
         if (-not $ok) { $failures++ }
         $rows += "| $($check.Name) | $shown | $observed | $(if ($ok) { 'PASS' } else { 'FAIL' }) |"
     }
@@ -45,7 +39,7 @@ if (-not (Test-Path $resultsPath)) {
     } elseif ($Leg -eq 'control') {
         "CONTROL CLEAN on $Name`: client Windows reports Windows.Desktop, Idiom Desktop, OnIdiom Desktop and immediate obfuscation."
     } else {
-        "FIX VERIFIED on $Name`: resetting IsObfuscationDelayed in user code removes the Entry symptom (Idiom itself stays Unknown)."
+        "WORKAROUND VERIFIED on $Name`: resetting IsObfuscationDelayed in user code removes only the password Entry symptom; Idiom stays Unknown and OnIdiom still returns Default."
     }
 }
 

@@ -7,7 +7,7 @@
     -RuntimeIdentifier is win-x64, or win-arm64 on an ARM machine. -Name labels the results folder (the leg plus the runner).
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('bug', 'control', 'fix')][string]$Leg,
+    [Parameter(Mandatory)][ValidateSet('bug', 'control', 'workaround')][string]$Leg,
     [string]$Name = $Leg,
     [ValidateSet('win-x64', 'win-arm64')][string]$RuntimeIdentifier = 'win-x64',
     [ValidateSet('All', 'Build', 'Run', 'Assert')][string]$Phase = 'All',

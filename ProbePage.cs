@@ -6,7 +6,7 @@ using Windows.System.Profile;
 
 namespace IdiomRepro;
 
-public sealed record ProbeResult(string Leg, string ProductName, string DeviceFamily, string Idiom, string OnIdiomValue, bool IsObfuscationDelayed, string Error);
+public sealed record ProbeResult(string Leg, string ProductName, string InstallationType, string CurrentBuildNumber, string DeviceFamily, string Idiom, string OnIdiomValue, bool IsObfuscationDelayed, string Error);
 
 public class ProbePage : ContentPage
 {
@@ -17,7 +17,7 @@ public class ProbePage : ContentPage
 
 	public ProbePage()
 	{
-		if (leg == "fix")
+		if (leg == "workaround")
 		{
 			passwordEntry.HandlerChanged += OnPasswordEntryHandlerChanged;
 		}
@@ -45,18 +45,24 @@ public class ProbePage : ContentPage
 	{
 		try
 		{
-			var productName = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "ProductName", "")?.ToString() ?? "";
+			var productName = ReadCurrentVersionValue("ProductName");
+			var installationType = ReadCurrentVersionValue("InstallationType");
+			var currentBuildNumber = ReadCurrentVersionValue("CurrentBuildNumber");
 			var onIdiom = new OnIdiom<string> { Desktop = "Desktop", Default = "Default" };
 			var isObfuscationDelayed = passwordEntry.Handler?.PlatformView is MauiPasswordTextBox textBox
 				? textBox.IsObfuscationDelayed
 				: throw new InvalidOperationException("The password Entry has no MauiPasswordTextBox.");
-			return new ProbeResult(leg, productName, AnalyticsInfo.VersionInfo.DeviceFamily, DeviceInfo.Idiom.ToString(), onIdiom, isObfuscationDelayed, "");
+			return new ProbeResult(leg, productName, installationType, currentBuildNumber, AnalyticsInfo.VersionInfo.DeviceFamily, DeviceInfo.Idiom.ToString(), onIdiom, isObfuscationDelayed, "");
 		}
 		catch (Exception exception)
 		{
-			return new ProbeResult(leg, "", "", "", "", false, exception.ToString());
+			return new ProbeResult(leg, "", "", "", "", "", "", false, exception.ToString());
 		}
 	}
+
+	// ProductName still says "Windows 10" on Windows 11, so only InstallationType tells Client from Server.
+	static string ReadCurrentVersionValue(string name) =>
+		Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", name, "")?.ToString() ?? "";
 
 	static void Write(ProbeResult result)
 	{

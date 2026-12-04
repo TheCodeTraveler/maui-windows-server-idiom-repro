@@ -9,7 +9,7 @@ Prerequisites: PowerShell 7 (`pwsh`), .NET SDK 11.0.100 (`global.json`), MAUI Wi
 ```powershell
 ./eng/repro.ps1 -Leg bug       # on Windows Server
 ./eng/repro.ps1 -Leg control   # on Windows 11 (add -RuntimeIdentifier win-arm64 on ARM)
-./eng/repro.ps1 -Leg fix       # on Windows Server
+./eng/repro.ps1 -Leg workaround # on Windows Server
 ```
 
 ## Observed vs expected
@@ -35,12 +35,14 @@ Prerequisites: PowerShell 7 (`pwsh`), .NET SDK 11.0.100 (`global.json`), MAUI Wi
 | --- | --- | --- | --- |
 | `bug` | `windows-2025` (Windows Server 2025) | none | `Windows.Server`, `Unknown`, `Default`, `true` |
 | `bug` | `windows-2022` (Windows Server 2022) | none | same as above |
-| `control` | `windows-11-arm` (Windows 11 client) | only the OS SKU | `Windows.Desktop`, `Desktop`, `Desktop`, `false` |
-| `fix` | `windows-2025` | user code sets `IsObfuscationDelayed = false` | `Unknown` stays; delayed is `false` |
+| `control` | `windows-11-arm` (Windows 11 client) | the OS SKU, and the CPU architecture (`win-arm64`) | `Windows.Desktop`, `Desktop`, `Desktop`, `false` |
+| `workaround` | `windows-2025` | user code sets `IsObfuscationDelayed = false` | `Unknown` and `Default` stay; delayed is `false` |
 
-The fix leg only removes the Entry symptom. `Idiom` cannot be fixed from user code (`DeviceInfo.SetCurrent` is internal), so the real fix is in MAUI.
+The control also changes the CPU architecture and RID (`win-arm64`), because GitHub has no x64 client Windows runner. That can't change the result: `Idiom` comes only from the `DeviceFamily` string, which every leg records and asserts. Each leg also asserts the registry `InstallationType` (`Server` or `Client`), because `ProductName` still says "Windows 10" on Windows 11.
 
-The workflow is green only when both bug jobs show the bug and the control and fix jobs are clean.
+The workaround leg only removes the Entry symptom. `Idiom` stays `Unknown` and `OnIdiom` still returns `Default`. User code cannot fix `Idiom` (`DeviceInfo.SetCurrent` is internal), so the real fix is in MAUI.
+
+The workflow is green only when both bug jobs show the bug and the control and workaround jobs are clean.
 
 CI: (run link added after the first run)
 Upstream issue: (to be filed)
