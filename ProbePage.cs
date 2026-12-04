@@ -32,7 +32,7 @@ public class ProbePage : ContentPage
 		};
 	}
 
-	// Workaround for the symptom only: Idiom cannot be overridden from user code (DeviceInfo.SetCurrent is internal).
+	// Workaround for the password Entry symptom only; Idiom and OnIdiom are unchanged.
 	void OnPasswordEntryHandlerChanged(object? sender, EventArgs e)
 	{
 		if (passwordEntry.Handler?.PlatformView is MauiPasswordTextBox textBox)

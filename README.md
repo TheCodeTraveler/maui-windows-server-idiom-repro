@@ -27,24 +27,24 @@ Prerequisites: PowerShell 7 (`pwsh`), .NET SDK 11.0.100 (`global.json`), MAUI Wi
 - .NET SDK 11.0.100 (`global.json`)
 - Runner OS and resolved Windows App SDK: `results/*/versions.txt`
 
-## Legs
+## Jobs
 
-`.github/workflows/repro.yml` runs four jobs. The app tests itself on first page load (`Loaded`), writes `results.json`, prints a `REPRO-RESULT` line and exits. `eng/assert-results.ps1` compares it with `eng/expected.json`. A missing `results.json`, an app error or a wrong value fails the leg, so nothing passes vacuously. Each job's summary has an expected-vs-observed table.
+`.github/workflows/repro.yml` runs four jobs. The app tests itself on first page load (`Loaded`), writes `results.json`, prints a `REPRO-RESULT` line and exits. `eng/assert-results.ps1` compares it with `eng/expected.json`. A missing `results.json`, an app error or a wrong value fails the job, so nothing passes vacuously. Each job's summary has an expected-vs-observed table.
 
-| Leg | Runner | What changes | Expected |
+| Job | Runner | What changes | Expected |
 | --- | --- | --- | --- |
 | `bug` | `windows-2025` (Windows Server 2025) | none | `Windows.Server`, `Unknown`, `Default`, `true` |
 | `bug` | `windows-2022` (Windows Server 2022) | none | same as above |
 | `control` | `windows-11-arm` (Windows 11 client) | the OS SKU, and the CPU architecture (`win-arm64`) | `Windows.Desktop`, `Desktop`, `Desktop`, `false` |
 | `workaround` | `windows-2025` | user code sets `IsObfuscationDelayed = false` | `Unknown` and `Default` stay; delayed is `false` |
 
-The control also changes the CPU architecture and RID (`win-arm64`), because GitHub has no x64 client Windows runner. That can't change the result: `Idiom` comes only from the `DeviceFamily` string, which every leg records and asserts. Each leg also asserts the registry `InstallationType` (`Server` or `Client`), because `ProductName` still says "Windows 10" on Windows 11.
+The control also changes the CPU architecture and RID (`win-arm64`), because GitHub has no x64 client Windows runner. That can't change the result: `Idiom` comes only from the `DeviceFamily` string, which every job records and asserts. Each job also asserts the registry `InstallationType` (`Server` or `Client`), because `ProductName` still says "Windows 10" on Windows 11.
 
-The workaround leg only removes the Entry symptom. `Idiom` stays `Unknown` and `OnIdiom` still returns `Default`. User code cannot fix `Idiom` (`DeviceInfo.SetCurrent` is internal), so the real fix is in MAUI.
+The workaround job only removes the Entry symptom. `Idiom` stays `Unknown` and `OnIdiom` still returns `Default`. Since MAUI 11.0.0, an app can register its own `IDeviceInfo` in DI to change `Idiom` (see the issue), but the real fix is in MAUI.
 
 The workflow is green only when both bug jobs show the bug and the control and workaround jobs are clean.
 
-CI: (run link added after the first run)
+CI: [run 47393185948](https://github.com/TheCodeTraveler/maui-windows-server-idiom-repro/actions/runs/47393185948)
 Upstream issue: (to be filed)
 
 ## Root cause and recommended fix
