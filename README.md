@@ -45,7 +45,7 @@ The workaround job only removes the Entry symptom. `Idiom` stays `Unknown` and `
 The workflow is green only when both bug jobs show the bug and the control and workaround jobs are clean.
 
 CI: [run 47393185948](https://github.com/TheCodeTraveler/maui-windows-server-idiom-repro/actions/runs/47393185948)
-Upstream issue: (to be filed)
+Upstream issue: [dotnet/maui#41299](https://github.com/dotnet/maui/issues/41299)
 
 ## Root cause and recommended fix
 
