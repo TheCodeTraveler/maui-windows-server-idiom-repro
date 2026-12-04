@@ -1,0 +1,5 @@
+{
+  "bug":     { "deviceFamily": "Windows.Server",  "idiom": "Unknown", "onIdiomValue": "Default", "isObfuscationDelayed": true,  "productNameContains": "Server" },
+  "control": { "deviceFamily": "Windows.Desktop", "idiom": "Desktop", "onIdiomValue": "Desktop", "isObfuscationDelayed": false, "productNameContains": "Windows 11" },
+  "fix":     { "deviceFamily": "Windows.Server",  "idiom": "Unknown", "onIdiomValue": "Default", "isObfuscationDelayed": false, "productNameContains": "Server" }
+}
